@@ -27,8 +27,60 @@ Pronto. Com isso já dá para começar.
 | Saber por onde começar | Monta um plano de estudos no seu ritmo |
 | Destravar um desafio | Te guia até a solução, sem entregar a resposta pronta |
 | Entender um conceito | Explica de forma simples, com analogias e exemplos |
+| Analisar uma vulnerabilidade ou cenário de segurança | Pergunta o contexto antes de agir, avalia impacto, probabilidade e severidade e orienta a correção defensiva |
 
 Ele conhece os formatos da DIO: Bootcamps, Formações, Acelerações, Cursos, English4Tech, Desafios de Código, Desafios de Projeto, Desafios Criativos, Lives e Mentorias. Assim, as recomendações sempre apontam para algo que você já tem na plataforma.
+
+---
+
+## 🛡️ Especialização em Cibersegurança (Evolução do Projeto)
+
+Este repositório evolui o **DIO Agent** base para atuar como um **mentor de cibersegurança (AppSec e Blue Team)** usando apenas arquivos em Markdown — sem treinar ou ajustar pesos de modelo.
+
+**Por que essa especialização?**
+Em vez de entregar comandos prontos logo de cara, o agente foi instruído a investigar o ambiente primeiro, avaliar risco com base na Tríade CID (Confidencialidade, Integridade e Disponibilidade) e ensinar o estudante a corrigir vulnerabilidades de forma segura em ambiente de laboratório.
+
+### Arquivos criados e alterados
+
+| Arquivo | Papel na especialização |
+|---------|-------------------------|
+| [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md) | Roteiro passo a passo de análise de vulnerabilidades, triagem de falsos positivos e plano de remediação/hardening |
+| [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md) | Resumo legível da skill e do fluxo de atendimento para pessoas |
+| [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md) | Base de conhecimento com Tríade CID, vulnerabilidade, ameaça, risco, probabilidade, severidade (CVSS) e boas práticas |
+| [`agent/persona.md`](agent/persona.md) | Extensão da persona com postura de mentor defensivo em Segurança da Informação |
+| [`AGENTS.md`](AGENTS.md) | Registro do `security-basics.md` na base de conhecimento e da skill `vulnerability-analysis` na tabela principal e em `Security Skills` |
+| [`skills/README.md`](skills/README.md) | Inclusão da skill `vulnerability-analysis` no catálogo de skills |
+| [`app.py`](app.py) | Script de laboratório local (login em SQLite) usado nos testes de análise de segurança e validação de correções |
+
+### Melhoria escolhida
+
+Além do fluxo base da skill, foram implementadas duas melhorias para tornar as análises mais seguras e comparáveis:
+1. **Etapa 0 — Coleta obrigatória de contexto:** diante de cenários abertos (como um servidor exposto), o agente faz perguntas objetivas antes de sugerir comandos, evitando recomendações arriscadas ou genéricas.
+2. **Formato padronizado de avaliação de risco:** toda análise final destaca separadamente **Impacto (Tríade CID)**, **Probabilidade** e **Severidade**, ligados aos critérios de [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md), além de diferenciar *correção definitiva* de *mitigação imediata*.
+
+### Como rodar no Hermes (VS Code)
+
+1. Abra o terminal do VS Code **diretamente na pasta raiz do projeto** (para que o harness leia o `AGENTS.md`).
+2. Inicie o Hermes executando `hermes`.
+3. Teste com um cenário de laboratório ou com o código local:
+   - Cenário de infraestrutura: *"Estou com um servidor Ubuntu de laboratório exposto na internet."* (confira se ele pergunta quais portas/serviços estão acessíveis antes de sugerir comandos).
+   - Código de laboratório: *"Analise o arquivo `app.py` como especialista em AppSec."*
+
+### Evidências e testes em laboratório
+
+Todos os testes foram realizados exclusivamente em código e cenários de laboratório próprios:
+
+1. **Análise de código em laboratório (`app.py`):** identificação de falha lógica no controle de tentativas, mapeamento com MITRE ATT&CK (`T1499` / `T1110.001`), aplicação da correção e teste funcional.
+
+![Análise AppSec do app.py no Hermes](docs/images/app-py-analise-hermes.jpg)
+
+2. **Pergunta de contexto antes de agir (cenário Ubuntu de laboratório):** ao receber apenas *"Estou com um servidor Ubuntu de laboratório exposto na internet"*, o agente primeiro questionou o objetivo e lembrou de não compartilhar IPs públicos, senhas ou chaves.
+
+![Coleta de contexto antes de sugerir comandos](docs/images/ubuntu-contexto-hermes.png)
+
+3. **Orientação defensiva e comandos de leitura:** após entender as portas expostas (SSH 22 e PostgreSQL 5432), explicou os riscos, alertou para não perder o acesso remoto e sugeriu apenas comandos de inspeção antes de prosseguir.
+
+![Comandos seguros de inspeção e nova pergunta de contexto](docs/images/ubuntu-inspecao-hermes.png)
 
 ---
 
@@ -101,19 +153,35 @@ Me explica o conceito de [ex: API, laço de repetição, herança].
 - Onde apareceu: [ex: no curso X de um bootcamp] (opcional)
 ```
 
+**🛡️ Análise de vulnerabilidades (laboratório)**
+
+```
+Estou com um servidor Ubuntu de laboratório exposto na internet.
+```
+
+ou para código local:
+
+```
+Atue como especialista em AppSec e analise o arquivo app.py desta pasta.
+```
+
 Não precisa de comando especial nem de formato perfeito: o agente conduz a conversa a partir daí e pede mais detalhes se precisar.
 
 ---
 
 ## 🧩 As skills do agente
 
-Uma **skill** é uma habilidade do agente, descrita em um guia passo a passo. O DIO Agent vem com três:
+Uma **skill** é uma habilidade do agente, descrita em um guia passo a passo. O DIO Agent conta com as seguintes skills:
 
 | Skill | Para que serve |
 |-------|----------------|
 | [Plano de estudos](skills/study-plan/SKILL.md) | Organiza o que estudar, em que ordem e em quanto tempo |
 | [Destravar desafio](skills/unblock-challenge/SKILL.md) | Conduz você até a solução de um desafio, sem dar a resposta pronta |
 | [Explicar conceito](skills/explain-concept/SKILL.md) | Explica conceitos de forma didática, com analogias e exemplos |
+| [Pesquisa na web](skills/web-search/SKILL.md) | Fundamenta respostas com informações atuais e fontes citadas |
+| [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Dá feedback no portfólio e GitHub antes de processos seletivos |
+| [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Orienta o próximo passo na Carreira AI Builder |
+| [Análise de vulnerabilidades](skills/vulnerability-analysis/SKILL.md) | Conduz análises defensivas avaliando impacto, probabilidade e severidade |
 
 Você não precisa "chamar" uma skill. O agente percebe o que você precisa e usa a skill certa sozinho.
 
@@ -126,21 +194,29 @@ dio-agent/
 ├── README.md                        Este guia
 ├── AGENTS.md                        Definição do agente (lida por qualquer harness)
 ├── CLAUDE.md                        Atalho para o Claude Code
+├── app.py                           Script de laboratório para testes AppSec
 │
 ├── agent/
-│   ├── persona.md                   A personalidade e o tom do agente
+│   ├── persona.md                   A personalidade, tom e postura defensiva do agente
 │   └── knowledge/
 │       ├── dio-platform.md          O que é a DIO
-│       └── learning-experiences.md  Os formatos de aprendizado da DIO
+│       ├── learning-experiences.md  Os formatos de aprendizado da DIO
+│       └── security-basics.md       Fundamentos de Segurança da Informação e Risco
 │
 ├── skills/
 │   ├── README.md                    O que são skills
+│   ├── ai-builder-path/             Skill: caminho AI Builder
+│   ├── explain-concept/             Skill: explicar conceito
+│   ├── portfolio-review/            Skill: revisão de portfólio
 │   ├── study-plan/                  Skill: plano de estudos
 │   ├── unblock-challenge/           Skill: destravar desafio
-│   └── explain-concept/             Skill: explicar conceito
+│   ├── vulnerability-analysis/      Skill: análise de vulnerabilidades (SKILL.md e README.md)
+│   └── web-search/                  Skill: pesquisa na web
 │
 └── docs/
-    └── glossary.md                  Glossário de termos
+    ├── glossary.md                  Glossário de termos
+    ├── youcom-mcp.md                Configuração opcional de busca web
+    └── images/                      Prints dos testes em laboratório no Hermes
 ```
 
 > 🔍 **Por que funciona em qualquer harness?** O coração do projeto é o arquivo `AGENTS.md`, um padrão aberto que harnesses modernos sabem ler. O `CLAUDE.md` apenas aponta para ele, então você pode usar o harness que preferir.
